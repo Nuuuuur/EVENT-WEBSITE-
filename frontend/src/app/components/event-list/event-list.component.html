@@ -1,0 +1,58 @@
+<div class="page page-rtl">
+  <header class="hero">
+    <div>
+      <p class="kicker">اكتشف الآن</p>
+      <h1>فعاليات مميزة بانتظارك</h1>
+      <p class="subtitle">ابحث عن الفعاليات حسب الكلمات المفتاحية، المكان أو التاريخ وسجل بضغطة زر.</p>
+    </div>
+    <div class="actions">
+      <button class="ghost" routerLink="/notifications" *ngIf="auth.isAuthenticated()">الاشعارات</button>
+      <button routerLink="/dashboard" *ngIf="isOrganizer()">لوحة المنظم</button>
+    </div>
+  </header>
+
+  <section class="search-bar">
+    <form [formGroup]="filters" (ngSubmit)="loadEvents()">
+      <div class="search-input-wrapper">
+        <input type="text" formControlName="keyword" placeholder="ابحث عن فعالية...">
+        <button type="submit">بحث</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="alerts">
+    <div class="info" *ngIf="loading">جاري تحميل الفعاليات...</div>
+    <div class="success" *ngIf="message">{{ message }}</div>
+    <div class="error" *ngIf="error">{{ error }}</div>
+  </section>
+
+  <section class="grid" *ngIf="!loading">
+    <article class="card" *ngFor="let event of events">
+      <div class="card-image" *ngIf="event.imageUrl">
+        <img [src]="event.imageUrl" [alt]="event.title">
+      </div>
+      <div class="card-header">
+        <div>
+          <p class="badge">{{ event.type || 'فعالية' }}</p>
+          <h3>{{ event.title }}</h3>
+          <p class="muted">{{ event.location || 'المكان سيحدد قريباً' }}</p>
+        </div>
+        <span class="date" *ngIf="event.startDate">{{ event.startDate | date:'dd MMM, HH:mm' }}</span>
+      </div>
+      <p class="desc">{{ event.description }}</p>
+      <div class="meta">
+        <span><strong>المشاركون :</strong> {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' +
+          event.maxParticipants : '' }}</span>
+        <span *ngIf="event.endDate"><strong>النهاية :</strong> {{ event.endDate | date:'dd MMM, HH:mm' }}</span>
+      </div>
+      <div class="buttons">
+        <button class="ghost" [routerLink]="['/events', event.id]">التفاصيل</button>
+        <ng-container *ngIf="!isOrganizer()">
+          <button (click)="register(event.id)">تسجيل</button>
+          <button class="ghost" (click)="cancel(event.id)">إلغاء</button>
+        </ng-container>
+        <button *ngIf="isOrganizer()" routerLink="/dashboard">إدارة</button>
+      </div>
+    </article>
+  </section>
+</div>

@@ -1,0 +1,145 @@
+<div class="dashboard page-rtl">
+  <header class="top">
+    <div>
+      <p class="kicker">لوحة التحكم</p>
+      <h1>فعالياتي</h1>
+      <p class="muted">قم بإنشاء وتعديل ومتابعة فعالياتك مباشرة من هنا.</p>
+    </div>
+    <a routerLink="/events" class="btn-ghost">العودة للفعاليات</a>
+  </header>
+
+  <section class="stats" *ngIf="stats">
+    <div class="stat-card">
+      <p>الإجمالي</p>
+      <strong>{{ stats.totalEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>القادمة</p>
+      <strong>{{ stats.upcomingEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>المنتهية</p>
+      <strong>{{ stats.pastEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>المشاركون</p>
+      <strong>{{ stats.totalParticipants }}</strong>
+    </div>
+  </section>
+
+  <section class="form-card">
+    <div class="form-header">
+      <h3>{{ editingId ? 'تعديل فعالية' : 'إنشاء فعالية جديدة' }}</h3>
+      <button class="btn-ghost" *ngIf="editingId" (click)="resetForm()">إلغاء التعديل</button>
+    </div>
+    <p class="helper">الحقول الإلزامية: العنوان، الوصف، البداية، النهاية. الباقي اختياري.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="row">
+        <label class="full-width">
+          عنوان الفعالية
+          <input type="text" formControlName="title" required placeholder="مثال: ورشة عمل التقنية">
+          <span class="field-error" *ngIf="form.controls.title.invalid && form.controls.title.touched">العنوان
+            مطلوب</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="full-width">
+          وصف الفعالية
+          <textarea rows="4" formControlName="description" required
+            placeholder="اكتب وصفاً جذاباً للفعالية..."></textarea>
+          <span class="field-error" *ngIf="form.controls.description.invalid && form.controls.description.touched">الوصف
+            مطلوب</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label>
+          نوع الفعالية
+          <input type="text" formControlName="type" placeholder="محاضرة، ورشة، مؤتمر...">
+        </label>
+        <label>
+          المكان
+          <input type="text" formControlName="location" placeholder="اسم القاعة أو المدينة">
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label>
+          تاريخ البداية
+          <input type="datetime-local" formControlName="startDate" required>
+          <span class="field-error" *ngIf="form.controls.startDate.invalid && form.controls.startDate.touched">تاريخ
+            البداية مطلوب</span>
+        </label>
+        <label>
+          تاريخ النهاية
+          <input type="datetime-local" formControlName="endDate" required>
+          <span class="field-error" *ngIf="form.controls.endDate.invalid && form.controls.endDate.touched">تاريخ النهاية
+            مطلوب</span>
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <label>
+          العدد الأقصى
+          <input type="number" min="1" formControlName="maxParticipants" placeholder="0 = غير محدود">
+        </label>
+
+        <div class="file-upload-container">
+          <label>صورة الفعالية</label>
+          <div class="drop-zone" (click)="fileInput.click()" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+            <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+            <div *ngIf="!imagePreview" class="placeholder">
+              <span>🖼️</span>
+              <p>اضغط أو اسحب الصورة هنا</p>
+            </div>
+            <div *ngIf="imagePreview" class="preview">
+              <img [src]="imagePreview" alt="Preview">
+              <button type="button" (click)="removeImage($event)">×</button>
+            </div>
+          </div>
+          <input type="hidden" formControlName="imageUrl">
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">{{ editingId ? 'تحديث الفعالية' : 'نشر الفعالية' }}</button>
+    </form>
+
+    <div class="alert success" *ngIf="success">{{ success }}</div>
+    <div class="alert error" *ngIf="error">{{ error }}</div>
+  </section>
+
+  <section class="list">
+    <h3>قائمة الفعاليات</h3>
+    <p class="muted" *ngIf="!events.length && !loading">لا يوجد فعاليات حالياً. ابدأ بإنشاء أول فعالية لك!</p>
+
+    <div class="event-grid">
+      <article class="card" *ngFor="let event of events">
+        <div class="card-status-strip"></div>
+        <header>
+          <div>
+            <p class="badge">{{ event.type || 'فعالية' }}</p>
+            <h4>{{ event.title }}</h4>
+            <p class="muted">{{ event.location || 'المكان غير محدد' }}</p>
+          </div>
+        </header>
+
+        <div class="card-body">
+          <p class="desc">{{ event.description }}</p>
+          <div class="meta-info">
+            <span>🗓️ {{ event.startDate | date:'shortDate' }}</span>
+            <span>👥 {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' + event.maxParticipants : ''
+              }}</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-icon edit" (click)="edit(event)">تعديل</button>
+          <button class="btn-icon view" [routerLink]="['/events', event.id]">التفاصيل</button>
+          <button class="btn-icon delete" (click)="delete(event.id)">حذف</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

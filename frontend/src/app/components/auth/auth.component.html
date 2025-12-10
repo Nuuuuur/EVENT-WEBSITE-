@@ -1,0 +1,53 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="brand-icon">✨</div>
+    <h1>{{ mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد' }}</h1>
+    <p class="subtitle">
+      {{ mode === 'login' ? 'أهلاً بك مجدداً في موعد' : 'انضم إلينا واكتشف عالماً من الفعاليات' }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" [class.loading]="loading" novalidate dir="rtl">
+      <div class="field" *ngIf="mode === 'register'">
+        <label for="fullName">الاسم الكامل</label>
+        <input id="fullName" type="text" formControlName="fullName" placeholder="مثال: أحمد محمد">
+      </div>
+
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" required formControlName="email" placeholder="name@example.com">
+        <span class="error-msg" *ngIf="form.controls.email.invalid && form.controls.email.touched">بريد إلكتروني غير
+          صالح</span>
+      </div>
+
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" required minlength="6" formControlName="password"
+          placeholder="6 أحرف على الأقل">
+        <span class="error-msg" *ngIf="form.controls.password.invalid && form.controls.password.touched">كلمة المرور
+          قصيرة جداً</span>
+      </div>
+
+      <div class="field" *ngIf="mode === 'register'">
+        <label for="role">نوع الحساب</label>
+        <div class="select-wrapper">
+          <select id="role" formControlName="role">
+            <option value="ROLE_PARTICIPANT">مشترك (أبحث عن فعاليات)</option>
+            <option value="ROLE_ORGANIZER">منظم (أريد نشر فعاليات)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="loading" class="submit-btn">
+        {{ loading ? 'جاري التحميل...' : (mode === 'login' ? 'دخول' : 'إنشاء الحساب') }}
+      </button>
+
+      <div class="success-alert" *ngIf="success">{{ success }}</div>
+      <div class="error-alert" *ngIf="error">{{ error }}</div>
+    </form>
+
+    <p class="switch">
+      {{ mode === 'login' ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟' }}
+      <a (click)="switchMode()">{{ mode === 'login' ? 'سجل الآن' : 'سجل دخولك' }}</a>
+    </p>
+  </div>
+</div>

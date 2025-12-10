@@ -1,0 +1,71 @@
+<div class="app-shell">
+  <!-- New Vibrant Pattern Header -->
+  <nav class="topbar">
+    <div class="topbar-container">
+      <a class="brand" routerLink="/">
+        <span>موعد</span>
+      </a>
+
+      <div class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">الرئيسية</a>
+        <a routerLink="/events" routerLinkActive="active">الفعاليات</a>
+        <a routerLink="/dashboard" routerLinkActive="active" *ngIf="auth.isOrganizer()">لوحة التحكم</a>
+        <a routerLink="/notifications" routerLinkActive="active" *ngIf="auth.isAuthenticated()">الإشعارات</a>
+      </div>
+
+      <div class="nav-actions">
+        <span class="user-badge" *ngIf="auth.session">
+          {{ auth.session.role === 'ROLE_ORGANIZER' ? 'منظم' : 'مشترك' }}
+        </span>
+        <ng-container *ngIf="!auth.isAuthenticated(); else connected">
+          <button routerLink="/login" class="btn-ghost">دخول</button>
+          <button routerLink="/register" class="btn-solid">تسجيل جديد</button>
+        </ng-container>
+        <ng-template #connected>
+          <button class="btn-ghost" (click)="logout()">خروج</button>
+        </ng-template>
+      </div>
+    </div>
+  </nav>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Redesigned Vibrant Footer -->
+
+  <app-virtual-keyboard></app-virtual-keyboard>
+  <footer class="footer">
+    <div class="footer-wave">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+        <path fill="#ffffff" fill-opacity="1"
+          d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z">
+        </path>
+      </svg>
+    </div>
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h3>موعد</h3>
+        <p>رفيقك الأمثل لاكتشاف وحضور أروع الفعاليات. نجمع لك كل ما يهمك في مكان واحد.</p>
+      </div>
+      <div class="footer-col links">
+        <h4>روابط سريعة</h4>
+        <ul>
+          <li><a routerLink="/">الرئيسية</a></li>
+          <li><a routerLink="/events">الفعاليات</a></li>
+          <li><a routerLink="/login">تسجيل الدخول</a></li>
+        </ul>
+      </div>
+      <div class="footer-col contact">
+        <h4>تواصل معنا</h4>
+        <p>info&#64;mawid.com</p>
+        <div class="socials">
+          <span>🐦</span><span>📘</span><span>📷</span>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2025 موعد. جميع الحقوق محفوظة.
+    </div>
+  </footer>
+</div>
